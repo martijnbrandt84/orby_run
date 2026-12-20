@@ -1,0 +1,9 @@
+# Obby Run
+
+Een hindernisbaan-game in Roblox-stijl. Je rent vanzelf. Tik om te springen, tik nog een keer in de lucht voor een dubbele sprong.
+
+- 12 levels, elk met een nieuwe hindernis. Daarna komt alles door elkaar en gaat het steeds sneller.
+- Ga je fout, dan begin je opnieuw bij de vlag van het level.
+- Daily obby: iedereen speelt vandaag dezelfde baan.
+
+De hele game zit in `index.html`. Vercel zet elke wijziging in deze repo vanzelf online.
