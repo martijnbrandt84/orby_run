@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button.alt{background:#fff;font-size:19px;padding:12px 20px 8px;min-height:46px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .rec{color:var(--pink);font:400 22px/1 "Luckiest Guy","Arial Black",sans-serif}
+@media (max-width:600px){main{padding:0;gap:0}#wrap{width:100vw;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}}
 </style>
 <main>
   <div id="wrap">
@@ -63,7 +64,9 @@ const W=360,H=560,GY=430,PX=90,LEN=1200,FALL=.26;
 const FONT='"Luckiest Guy","Arial Black",sans-serif';
 const PAL=['#f2cf86','#e88aa8','#7fc8c0','#9cc9e8','#b9a6e6','#e8b294','#ffffff'];
 const cv=document.getElementById('cv'),x=cv.getContext('2d'),$=i=>document.getElementById(i);
-function fit(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+/* op een hoog telefoonscherm wordt het speelveld hoger: de extra ruimte gaat naar de lucht */
+let SH=H,OFF=0;
+function fit(){const d=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();SH=r.width?Math.max(H,Math.min(900,Math.round(W*r.height/r.width))):H;OFF=SH-H;cv.width=W*d;cv.height=SH*d;x.setTransform(d,0,0,d,0,0)}
 fit();addEventListener('resize',fit);
 
 /* bewaren van record (werkt alleen in deze browser) */
@@ -217,24 +220,26 @@ function frame(t){const dt=Math.min(.04,(t-last)/1000);last=t;const s=G;
       s.segs=s.segs.filter(q=>q.x+q.w>Math.min(s.cam-60,s.fx[s.lvl]-300));s.gen()}}
   draw(t,dt);raf=requestAnimationFrame(frame)}
 
-function draw(t,dt){const s=G,L=lv(s.lvl),gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,L.s[0]);gr.addColorStop(1,L.s[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
-  if(L.snow){x.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<36;i++){const fx2=((i*61-s.cam*.3+Math.sin(s.tm+i)*10)%W+W)%W,fy=((i*89+s.tm*40)%H);x.fillRect(fx2,fy,3,3)}}
+function draw(t,dt){const s=G,L=lv(s.lvl),gr=x.createLinearGradient(0,0,0,SH);gr.addColorStop(0,L.s[0]);gr.addColorStop(1,L.s[1]);x.fillStyle=gr;x.fillRect(0,0,W,SH);
+  if(L.snow){x.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<36;i++){const fx2=((i*61-s.cam*.3+Math.sin(s.tm+i)*10)%W+W)%W,fy=((i*89+s.tm*40)%SH);x.fillRect(fx2,fy,3,3)}}
   if(L.night){x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<40;i++){const sx2=((i*97-s.cam*.05)%W+W)%W,sy=(i*53)%300+20;x.fillRect(sx2,sy,2,2)}}
   else{x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<5;i++){const cx=((i*150-s.cam*.2)%(W+200)+W+200)%(W+200)-100,cy=60+i*37%120;x.beginPath();x.arc(cx,cy,18,0,7);x.arc(cx+20,cy-8,22,0,7);x.arc(cx+42,cy,18,0,7);x.fill()}}
+  x.save();x.translate(0,OFF);
   x.fillStyle=L.night?'rgba(10,6,30,.55)':'rgba(58,45,104,.35)';for(let i=0;i<9;i++){const bx=((i*80-s.cam*.45)%(W+160)+W+160)%(W+160)-80,bh=60+(i*53%90);x.fillRect(bx,GY-bh-20,50,bh+20)}
   s.segs.forEach(seg);
   s.items.forEach(it=>{if(it.sq>0)it.sq-=dt;if(it.x-s.cam<W+80&&it.x+(it.w||0)+(it.l||0)-s.cam>-80)item(it,t)});
   if(!(s.inv>0&&Math.floor(t/80)%2)&&!(s.dead>0))avatar(PX,s.py,t);
   s.parts=s.parts.filter(p=>{p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=dt*1.2;if(p.a<=0)return false;x.globalAlpha=Math.max(0,Math.min(1,p.a));if(p.s){txt(p.s,p.x-s.cam,p.y,14,'#f2cf86')}else{x.fillStyle=p.c;x.fillRect(p.x-s.cam,p.y,5,5)}x.globalAlpha=1;return true});
-  if(s.flash>0){s.flash-=dt;x.fillStyle=`rgba(255,255,255,${Math.max(0,s.flash)})`;x.fillRect(0,0,W,H)}
+  if(s.flash>0){s.flash-=dt;x.fillStyle=`rgba(255,255,255,${Math.max(0,s.flash)})`;x.fillRect(0,-OFF,W,SH)}
   s.msgs=s.msgs.filter(m=>{m.a-=dt;if(m.a<=0)return false;x.globalAlpha=Math.min(1,m.a);txt(m.s,W/2,H/2-80,m.sub?40:30,'#e88aa8');if(m.sub)txt(m.sub,W/2,H/2-38,20,'#fff');x.globalAlpha=1;return true});
+  x.restore();
   if(!s.running)return;
   x.fillStyle='rgba(15,10,34,.6)';rr(8,8,W-16,48,12);x.fill();txt(score()+' punten',18,32,22,'#f2cf86','left');for(let k=0;k<3;k++)heart(W-26-k*26,32,k<s.lives);
   const a0=s.fx[s.lvl]!=null?s.fx[s.lvl]:PX,a1=s.fx[s.lvl+1]!=null?s.fx[s.lvl+1]:(s.genLv===s.lvl?s.lvEnd+80:a0+LEN),pr=Math.max(0,Math.min(1,(s.cam+PX-a0)/(a1-a0)));
   x.fillStyle='rgba(15,10,34,.6)';rr(W/2-100,62,200,34,10);x.fill();txt('LEVEL '+(s.lvl+1)+' · '+L.n.toUpperCase(),W/2,75,13,'#fff');
   x.fillStyle='rgba(255,255,255,.2)';rr(W/2-88,85,176,6,3);x.fill();x.fillStyle='#f2cf86';rr(W/2-88,85,Math.max(6,176*pr),6,3);x.fill();
   const el=(performance.now()-s.t0)/1000;
-  if(el<3.5){x.globalAlpha=Math.max(0,1-el/3.5);txt('Tik = springen',W/2,H-70,20,'#fff');txt('nog een keer = dubbele sprong',W/2,H-44,15,'#fff');x.globalAlpha=1}}
+  if(el<3.5){x.globalAlpha=Math.max(0,1-el/3.5);txt('Tik = springen',W/2,SH-70,20,'#fff');txt('nog een keer = dubbele sprong',W/2,SH-44,15,'#fff');x.globalAlpha=1}}
 
 let mode=false;
 function showDay(){const v=store('obbyrun_day_'+today());$('dayS').textContent=`Daily van ${dayName()}`+(v?` · jouw dagrecord: ${v}`:'')}
