@@ -118,21 +118,22 @@ function newGame(daily){
   const coin=(cx,cy)=>s.items.push({t:'c',x:cx,y:cy});
   const kb=(kx,w=28)=>s.items.push({t:'k',x:kx,y:GY-18,w,h:18});
   /* hint: munten in een boog laten zien waar je moet springen (bij de eerste kennismaking) */
-  const hint=xc=>{for(let i=-2;i<=2;i++)coin(xc+i*28,GY-38-80*(1-(i/2.6)**2))};
+  /* de boog volgt precies je echte sprong bij de snelheid van dit level, met het hoogste punt boven xc */
+  const lsp=d=>165+12*Math.min(d,14),hint=(xc,d)=>{const sp=lsp(d);for(let i=-2;i<=2;i++){const t=.337+i*.12;coin(xc+(t-.337)*sp,GY-24-(640*t-950*t*t))}};
   /* bouwstukken van de baan; d = levelnummer (0 = eerste level) */
   const P={
-    gap(d,e){const gp=e?72:70+R()*Math.min(90,30+d*10);if(e)hint(s.genX+gp/2-10);else for(let i=0;i<3;i++)coin(s.genX+gp/2-20+i*20,GY-110-Math.sin(i/2*Math.PI)*20);s.genX+=gp;plat(120+R()*140,GY)},
+    gap(d,e){const gp=e?72:70+R()*Math.min(90,30+d*10);if(e)hint(s.genX+gp/2-10,d);else for(let i=0;i<3;i++)coin(s.genX+gp/2-20+i*20,GY-110-Math.sin(i/2*Math.PI)*20);s.genX+=gp;plat(120+R()*140,GY)},
     kill(d,e){const two=!e&&d>=2&&R()<.6,close=two&&R()<.5,q=plat(two&&!close?310+R()*40:250+R()*90,GY);
       if(!two)kb(q.x+q.w/2-16,32);else if(close){kb(q.x+70);kb(q.x+128)}else{kb(q.x+50);kb(q.x+245)}
-      if(e)hint(q.x+q.w/2);else for(let i=0;i<3;i++)coin(q.x+q.w/2-20+i*20,GY-100)},
+      if(e)hint(q.x+q.w/2,d);else for(let i=0;i<3;i++)coin(q.x+q.w/2-20+i*20,GY-100)},
     high(d){s.genX+=40;const q=plat(110,GY-70-R()*50);for(let i=0;i<4;i++)coin(q.x+15+i*25,q.y-30);s.genX+=40+Math.min(d,8)*4;plat(160,GY)},
     stairs(){let y=GY;for(let i=0;i<3;i++){s.genX+=50;y-=30;const q=plat(80,y);coin(q.x+40,y-30)}s.genX+=50;plat(200,GY)},
     lift(d,e){const n=!e&&d>=3&&R()<.45?2:1;for(let i=0;i<n;i++){s.genX+=60+R()*15;const q=plat(90,GY-62,{k:'m',yc:GY-62,amp:52,per:e?3:Math.max(1.5,2.5-d*.1),ph:R()*6,flt:1});coin(q.x+45,GY-170)}s.genX+=70+R()*20;plat(170,GY)},
     fall(d){const n=3+(d>=5?1:0);for(let i=0;i<n;i++){s.genX+=48+R()*22;const q=plat(96,GY-(i%2)*28,{k:'f',ft:-1,fv:0,flt:1});coin(q.x+48,q.y-34)}s.genX+=60;plat(170,GY)},
-    tramp(d,e){const q=plat(170,GY);s.items.push({t:'t',x:q.x+q.w-52,y:GY-12,w:36,h:12,sq:0});if(e)for(let i=1;i<6;i++)coin(q.x+q.w-34+i*28,GY-30-i*55+i*i*6);s.genX+=95;const h=plat(150,GY-215,{flt:1});for(let i=0;i<3;i++)coin(h.x+30+i*45,h.y-34);s.genX+=95;plat(170,GY)},
-    spin(d,e){const q=plat(330,GY);s.items.push({t:'s',x:q.x+175,y:GY-50,l:64,a:R()*6,w:(R()<.5?1:-1)*(e?1.2:1.7+Math.min(d,10)*.12)});if(e)hint(q.x+175);else coin(q.x+175,GY-150);coin(q.x+60,GY-60);coin(q.x+290,GY-60)},
+    tramp(d,e){const q=plat(170,GY);s.items.push({t:'t',x:q.x+q.w-52,y:GY-12,w:36,h:12,sq:0});if(e)for(let i=1;i<6;i++){const t=i*.14;coin(q.x+q.w-34+t*lsp(d),GY-24-(1020*t-950*t*t))}s.genX+=95;const h=plat(150,GY-215,{flt:1});for(let i=0;i<3;i++)coin(h.x+30+i*45,h.y-34);s.genX+=95;plat(170,GY)},
+    spin(d,e){const q=plat(330,GY);s.items.push({t:'s',x:q.x+175,y:GY-50,l:64,a:R()*6,w:(R()<.5?1:-1)*(e?1.2:1.7+Math.min(d,10)*.12)});coin(q.x+175,GY-150);coin(q.x+60,GY-60);coin(q.x+290,GY-60)},
     laser(d,e){const q=plat(330,GY);s.items.push({t:'l',x:q.x+150,w:72,per:e?2.8:Math.max(1.3,2.1-d*.07),ph:R()*6,y:GY-48});coin(q.x+186,GY-140)},
-    ice(d,e){const q=plat(240,GY,{ice:1});kb(q.x+q.w-46,30);if(e)hint(q.x+q.w-10);for(let i=0;i<4;i++)coin(q.x+40+i*30,GY-40);s.genX+=120+Math.min(d,10)*4;plat(170,GY)},
+    ice(d,e){const q=plat(240,GY,{ice:1});kb(q.x+q.w-46,30);if(e)hint(q.x+q.w-10,d);for(let i=0;i<4;i++)coin(q.x+40+i*30,GY-40);s.genX+=120+Math.min(d,10)*4;plat(170,GY)},
     belt(d){const q=plat(270,GY,{belt:1});if(d>=8)kb(q.x+150);s.genX+=95+Math.min(d,10)*2;const e=plat(170,GY);coin(e.x-50,GY-130)},
     blink(d,e){const n=3+(d>=8?1:0),per=e?3:Math.max(1.7,2.4-d*.05);for(let i=0;i<n;i++){s.genX+=50+R()*16;const q=plat(90,GY-(i%2)*24,{k:'b',per,ph:i*.3,flt:1});coin(q.x+45,q.y-34)}s.genX+=60;plat(170,GY)},
     wind(d){plat(150,GY);const w=250+Math.min(d,10)*5;s.items.push({t:'w',x:s.genX,w});s.items.push({t:'k',x:s.genX+20,y:GY-300,w:w-40,h:18,sp:1});for(let i=0;i<5;i++)coin(s.genX+30+i*(w-60)/4,GY-120-Math.sin(i/4*Math.PI)*60);s.genX+=w;plat(170,GY)},
@@ -140,11 +141,11 @@ function newGame(daily){
     bot(d,e){const q=plat(340,GY),n=!e&&d>=4&&R()<.5?2:1;for(let i=0;i<n;i++){const a=q.x+90+i*120,b=a+(n>1?90:200);s.items.push({t:'e',k:'bot',x:a,x0:a,x1:b,w:b-a+30,v:e?38:45+Math.min(d,10)*5,ph:R()*2})}coin(q.x+170,GY-110);coin(q.x+200,GY-110)},
     drone(d,e){const q=plat(330,GY);s.items.push({t:'e',k:'drone',x:q.x+160,x0:q.x+180,w:40,yc:GY-70,amp:42,v:e?1.5:2+Math.min(d,10)*.12,ph:R()*6});coin(q.x+180,GY-150)},
     /* bezorgdrone: vliegt voor je uit en laat pakketjes op de baan vallen; de schaduw laat zien waar */
-    delivery(d,e){const n=e?1:d>=4?3:2,gp=Math.round(.67*(165+12*Math.min(d,14))+75),q=plat(180+gp*(n-1)+160,GY),xs=[...Array(n)].map((_,i)=>q.x+180+i*gp);s.items.push({t:'dd',x:q.x,w:q.w,xs,stk:xs.map(()=>!e&&d>=3&&R()<.35?2:1),k:0,on:0,cx:0,bx:[]});if(e)hint(xs[0]);else coin(q.x+260,GY-110)},
+    delivery(d,e){const n=e?1:d>=4?3:2,gp=Math.round(.67*(165+12*Math.min(d,14))+75),q=plat(180+gp*(n-1)+160,GY),xs=[...Array(n)].map((_,i)=>q.x+180+i*gp);s.items.push({t:'dd',x:q.x,w:q.w,xs,stk:xs.map(()=>!e&&d>=3&&R()<.35?2:1),k:0,on:0,cx:0,bx:[]});if(e)hint(xs[0],d);else coin(q.x+260,GY-110)},
     /* schaduwkloon rent je tegemoet en doet je sprongen een halve seconde later na */
     clone(){const q=plat(460,GY);s.items.push({t:'cl',x:q.x+20,xe:q.x+20,xs:q.x+q.w-20,w:q.w,st:0});coin(q.x+120,GY-60);coin(q.x+150,GY-60)},
     /* onweerswolkje: donkere plek op de grond, daarna slaat de bliksem in */
-    storm(d,e){const q=plat(440,GY),z=e?[{x:q.x+220,s:0}]:[{x:q.x+170,s:0},{x:q.x+340,s:0}];s.items.push({t:'st',x:q.x+20,w:420,z,cx:z[0].x-120});if(e)hint(q.x+220);else coin(q.x+255,GY-60)},
+    storm(d,e){const q=plat(440,GY),z=e?[{x:q.x+220,s:0}]:[{x:q.x+170,s:0},{x:q.x+340,s:0}];s.items.push({t:'st',x:q.x+20,w:420,z,cx:z[0].x-120});if(e)hint(q.x+220,d);else coin(q.x+255,GY-60)},
     /* glitch verspringt tussen drie plekken; de stippellijn laat zien waar hij heen gaat */
     glitch(d,e){const q=plat(380,GY);s.items.push({t:'gl',x:q.x+110,w:200,sp:[[q.x+140,GY-20],[q.x+215,GY-92],[q.x+290,GY-20]],per:e?1.4:Math.max(.7,1-Math.min(d,10)*.02),ph:R()*3});coin(q.x+60,GY-60);coin(q.x+340,GY-60)},
     /* ballon-kloof: een extra breed gat; met de ballon zweef je erover langs de munten, zonder ballon moet je via het smalle paaltje */
