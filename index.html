@@ -39,7 +39,8 @@ button.alt{background:#fff;font-size:19px;padding:12px 20px 8px;min-height:46px}
     <canvas id="cv" aria-label="Obby Run speelveld"></canvas>
     <div class="ov" id="start">
       <h2>Obby Run</h2>
-      <p>Je rent vanzelf. Tik om te springen, tik nog een keer in de lucht voor een dubbele sprong.</p>
+      <p>Je rent vanzelf. Kort tikken is een klein sprongetje, ingedrukt houden een hoge sprong. In de lucht kun je nog een keer springen.</p>
+      <p class="sub">Spring bovenop vijanden om ze te verslaan. Splitst de baan, dan is bovenlangs lastiger maar ligt het vol munten.</p>
       <p class="sub">Elk vlaggetje is een nieuw level. Ga je fout, dan begin je weer bij de vlag van dat level. Bij een nieuwe vlag krijg je een leven terug.</p>
       <p class="sub" id="dayS"></p>
       <button id="daily">Daily obby</button>
@@ -88,18 +89,18 @@ function heart(cx,cy,on){x.save();x.translate(cx,cy);x.globalAlpha=on?1:.25;x.fi
 
 /* Elk level heeft een eigen kleur en een nieuw soort hindernis; vanaf level 8 komt alles door elkaar en gaat het steeds sneller. */
 const LV=[
-  {n:'Grasland',p:['gap','kill','high','stairs','gap'],g:'#5fbf7a',a:'#7fc8c0',s:['#7fb8e8','#cfe6fb']},
-  {n:'Liften',p:['lift','lift','gap','kill'],g:'#6f9be0',a:'#b9a6e6',s:['#8fb4ec','#e4eeff']},
-  {n:'Valblokken',p:['fall','fall','gap','high'],g:'#d99a74',a:'#f2cf86',s:['#f0a989','#fde3c8']},
-  {n:'Springkussens',p:['tramp','tramp','kill','lift'],g:'#d87598',a:'#f2cf86',s:['#b9a6e6','#f6d9ea']},
-  {n:'IJsbaan',p:['ice','ice','gap','kill'],g:'#e8f6ff',a:'#9cc9e8',s:['#6fa8dc','#e6f3ff'],snow:1},
-  {n:'Draaibalken',p:['spin','spin','fall','gap'],g:'#4fa89f',a:'#e88aa8',s:['#5a8fd0','#bfe0f5']},
-  {n:'Verdwijnblokken',p:['blink','blink','lift','gap'],g:'#7d6bc4',a:'#f2cf86',s:['#8f7fd6','#e9e2ff']},
-  {n:'Lasers',p:['laser','laser','kill','tramp'],g:'#6b5bb0',a:'#9cc9e8',s:['#1f1a40','#4a3d7a'],night:1},
-  {n:'Loopbanden',p:['belt','belt','spin','fall'],g:'#8a8f9e',a:'#f2cf86',s:['#c9b38a','#f4ead2']},
-  {n:'Mini-blokjes',p:['tiny','tiny','spin','fall'],g:'#7fb0d8',a:'#b9a6e6',s:['#a8d4f5','#ffffff']},
-  {n:'Windtunnel',p:['wind','wind','blink','gap'],g:'#5fbf9a',a:'#ffffff',s:['#78c6d8','#e2f7f2']},
-  {n:'Alles door elkaar',p:['gap','kill','lift','fall','tramp','spin','laser','tiny','high','ice','blink','belt','wind'],g:'#b07ad0',a:'#f2cf86',s:['#3a2d68','#e88aa8']}];
+  {n:'Grasland',p:['gap','kill','high','stairs','blob','split'],g:'#5fbf7a',a:'#7fc8c0',s:['#7fb8e8','#cfe6fb']},
+  {n:'Liften',p:['lift','lift','gap','blob','split'],g:'#6f9be0',a:'#b9a6e6',s:['#8fb4ec','#e4eeff']},
+  {n:'Valblokken',p:['fall','fall','gap','blob','split'],g:'#d99a74',a:'#f2cf86',s:['#f0a989','#fde3c8']},
+  {n:'Springkussens',p:['tramp','tramp','kill','blob','split'],g:'#d87598',a:'#f2cf86',s:['#b9a6e6','#f6d9ea']},
+  {n:'IJsbaan',p:['ice','ice','gap','blob','split'],g:'#e8f6ff',a:'#9cc9e8',s:['#6fa8dc','#e6f3ff'],snow:1},
+  {n:'Draaibalken',p:['spin','spin','fall','bat','split'],g:'#4fa89f',a:'#e88aa8',s:['#5a8fd0','#bfe0f5']},
+  {n:'Verdwijnblokken',p:['blink','blink','lift','bat','split'],g:'#7d6bc4',a:'#f2cf86',s:['#8f7fd6','#e9e2ff']},
+  {n:'Lasers',p:['laser','laser','bat','tramp','split'],g:'#6b5bb0',a:'#9cc9e8',s:['#1f1a40','#4a3d7a'],night:1},
+  {n:'Loopbanden',p:['belt','belt','spin','blob','split'],g:'#8a8f9e',a:'#f2cf86',s:['#c9b38a','#f4ead2']},
+  {n:'Mini-blokjes',p:['tiny','tiny','bat','fall','split'],g:'#7fb0d8',a:'#b9a6e6',s:['#a8d4f5','#ffffff']},
+  {n:'Windtunnel',p:['wind','wind','blink','bat','split'],g:'#5fbf9a',a:'#ffffff',s:['#78c6d8','#e2f7f2']},
+  {n:'Alles door elkaar',p:['gap','kill','lift','fall','tramp','spin','laser','tiny','high','ice','blink','belt','wind','blob','bat','split'],g:'#b07ad0',a:'#f2cf86',s:['#3a2d68','#e88aa8']}];
 const lv=i=>LV[Math.min(i,LV.length-1)];
 
 let G=null,raf=0;
@@ -133,22 +134,33 @@ function newGame(daily){
     belt(d){const q=plat(270,GY,{belt:1});if(d>=8)kb(q.x+150);s.genX+=95+Math.min(d,10)*2;const e=plat(170,GY);coin(e.x-50,GY-130)},
     blink(d){const n=3+(d>=8?1:0),per=Math.max(1.7,2.4-d*.05);for(let i=0;i<n;i++){s.genX+=50+R()*16;const q=plat(90,GY-(i%2)*24,{k:'b',per,ph:i*.3,flt:1});coin(q.x+45,q.y-34)}s.genX+=60;plat(170,GY)},
     wind(d){plat(150,GY);const w=250+Math.min(d,10)*5;s.items.push({t:'w',x:s.genX,w});s.items.push({t:'k',x:s.genX+20,y:GY-300,w:w-40,h:18,sp:1});for(let i=0;i<5;i++)coin(s.genX+30+i*(w-60)/4,GY-120-Math.sin(i/4*Math.PI)*60);s.genX+=w;plat(170,GY)},
+    blob(d){const q=plat(340,GY),n=d>=4&&R()<.5?2:1;for(let i=0;i<n;i++){const a=q.x+90+i*120,b=a+(n>1?90:200);s.items.push({t:'e',k:'blob',x:a,x0:a,x1:b,w:b-a+30,v:45+Math.min(d,10)*5,ph:R()*2})}coin(q.x+170,GY-110);coin(q.x+200,GY-110)},
+    bat(d){const q=plat(330,GY);s.items.push({t:'e',k:'bat',x:q.x+160,x0:q.x+180,w:40,yc:GY-70,amp:42,v:2+Math.min(d,10)*.12,ph:R()*6});coin(q.x+180,GY-150)},
+    /* splitsing: beneden veilig met killbricks, boven zwevende blokken met veel munten en een grote munt */
+    split(d){const x0=s.genX;plat(640,GY);[[50,80,GY-95],[195,80,GY-150],[340,80,GY-195],[490,90,GY-150]].forEach(([a,w,y])=>{s.segs.push({x:x0+a,w,y,py:y,y0:y,lv:s.genLv,flt:1});coin(x0+a+w/2-12,y-34);coin(x0+a+w/2+12,y-34)});
+      s.items.push({t:'g',x:x0+380,y:GY-245});kb(x0+150);kb(x0+330);if(d>=2){const a=x0+420,b=x0+580;s.items.push({t:'e',k:'blob',x:a,x0:a,x1:b,w:b-a+30,v:50+Math.min(d,10)*5,ph:R()*2})}else kb(x0+480)},
     tiny(d){const n=4+(d>=8?1:0);for(let i=0;i<n;i++){s.genX+=52+R()*22;const q=plat(50,GY-10-R()*40);coin(q.x+25,q.y-34)}s.genX+=60;plat(170,GY)}};
   s.gen=function(){while(s.genX<s.cam+W*2){
       if(s.genX===0){plat(500,GY);continue}
       if(s.genX>=s.lvEnd){s.genLv++;const q=plat(280,GY,{cp:1});s.items.push({t:'f',x:q.x+80,lv:s.genLv});s.fx[s.genLv]=q.x+80;s.lvEnd=s.genX+LEN+Math.min(s.genLv,10)*60;continue}
-      const pp=lv(s.genLv).p;P[pp[Math.floor(R()*pp.length)]](s.genLv)}};
+      const pp=lv(s.genLv).p;P[window.OBBY_PIECE||pp[Math.floor(R()*pp.length)]](s.genLv)}};
   s.gen();
   return s}
 
 const solid=q=>q.k!=='b'||((G.tm/q.per+q.ph)%1)<.62;
+const tri=v=>{const f=((v%2)+2)%2;return f<1?f:2-f};
+const ePos=e=>e.k==='blob'?{x:e.x0+(e.x1-e.x0)*tri(G.tm*e.v/(e.x1-e.x0)+e.ph),y:GY-12,d:(((G.tm*e.v/(e.x1-e.x0)+e.ph)%2)+2)%2<1?1:-1}:{x:e.x0+Math.sin(G.tm*1.3+e.ph)*20,y:e.yc+e.amp*Math.sin(G.tm*e.v+e.ph),d:-1};
 const spinA=it=>it.a+it.w*G.tm,laserY=it=>it.y+38*Math.sin(G.tm*2*Math.PI/it.per+it.ph);
 const score=()=>G.coins*10+Math.floor(G.dist/20)+G.bonus;
 
 function jump(){const s=G;if(!s||s.over||s.dead>0||s.hold>0)return;
-  if(s.on||(s.air<.09&&s.jumps===0)){s.vy=-640;s.jumps=1;s.on=null;s.air=1;U.beep(520,.05,.06)}
-  else if(s.jumps<2){s.vy=-560;s.jumps=2;U.beep(700,.05,.06);for(let i=0;i<8;i++)s.parts.push({x:s.cam+PX,y:s.py+20,vx:(Math.random()-.5)*120,vy:Math.random()*80,a:.8,c:'#fff'})}}
+  if(s.on||(s.air<.09&&s.jumps===0)){s.vy=-640;s.jumps=1;s.on=null;s.air=1;s.jh=true;U.beep(520,.05,.06)}
+  else if(s.jumps<2){s.vy=-560;s.jumps=2;s.jh=true;U.beep(700,.05,.06);for(let i=0;i<8;i++)s.parts.push({x:s.cam+PX,y:s.py+20,vx:(Math.random()-.5)*120,vy:Math.random()*80,a:.8,c:'#fff'})}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+/* loslaten tijdens het omhoog gaan maakt de sprong lager */
+function release(){const s=G;if(s&&s.jh){s.jh=false;if(s.vy<-200)s.vy*=.45}}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+addEventListener('keyup',e=>{if([' ','ArrowUp','w','W'].includes(e.key))release()});
 addEventListener('keydown',e=>{if(e.repeat)return;if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();if(G&&G.running&&!G.over)jump();else if(!$('end').hidden)begin();else if(!$('start').hidden)begin(true)}});
 
 function die(){const s=G;if(s.dead>0||s.over||window.OBBY_GOD)return;s.lives--;s.dead=1.1;s.on=null;U.buzz(250);U.beep(180,.35);s.msgs.push({s:s.lives>0?'Au! Opnieuw':'Game over',a:1.3});
@@ -159,7 +171,8 @@ function die(){const s=G;if(s.dead>0||s.over||window.OBBY_GOD)return;s.lives--;s
 function respawn(){const s=G,f=s.fx[s.lvl];let q=s.segs.find(c=>!c.k&&!c.flt&&c.y===GY&&c.x<=f&&c.x+c.w>=f);
   if(!q){s.gen();q=s.segs.find(c=>!c.k&&!c.flt&&c.y===GY&&c.w>=150&&c.x+c.w>s.cam+PX)}
   s.cam=q.x+14-PX;s.py=q.y-24;s.on=q;s.vy=0;s.jumps=0;s.air=0;s.bm=1;s.inv=0;s.hold=.7;
-  for(const c of s.segs)if(c.x>=q.x&&c.k==='f'){c.ft=-1;c.fv=0;c.y=c.py=c.y0}}
+  for(const c of s.segs)if(c.x>=q.x&&c.k==='f'){c.ft=-1;c.fv=0;c.y=c.py=c.y0}
+  for(const it of s.items)if(it.t==='e'&&it.x>=q.x)it.dead=0}
 function levelUp(n){const s=G;s.lvl=n;s.bonus+=50*(n+1);s.flash=.5;const life=s.lives<3;if(life)s.lives++;
   s.msgs.push({s:'Level '+(n+1)+'!',sub:lv(n).n+(life?'  +1 leven':''),a:2.2});U.buzz(60);[660,880,1180].forEach((f,i)=>setTimeout(()=>U.beep(f,.08,.07),i*90));
   for(let i=0;i<30;i++)s.parts.push({x:s.cam+PX+40,y:GY-120,vx:(Math.random()-.5)*360,vy:-Math.random()*320,a:1.2,c:PAL[i%PAL.length]})}
@@ -193,6 +206,13 @@ function item(it,t){const ix=it.x-G.cam;
   else if(it.t==='l'){const ly=laserY(it);x.fillStyle='rgba(58,45,104,.75)';x.fillRect(ix-10,GY-98,8,98);x.fillRect(ix+it.w+2,GY-98,8,98);
     x.fillStyle='#e8545a';x.fillRect(ix-12,ly-6,12,12);x.fillRect(ix+it.w,ly-6,12,12);
     x.fillStyle='rgba(255,60,90,.35)';x.fillRect(ix,ly-7,it.w,14);x.fillStyle='#ff3d6a';x.fillRect(ix,ly-3,it.w,6);x.fillStyle='#fff';x.fillRect(ix,ly-1,it.w,2)}
+  else if(it.t==='g'){const r=13+Math.sin(t/180)*1.5;x.fillStyle='#f2cf86';x.strokeStyle='#8a5a00';x.lineWidth=3;x.beginPath();x.arc(ix,it.y,r,0,7);x.fill();x.stroke();x.fillStyle='#fff6d8';x.beginPath();for(let k=0;k<10;k++){const a=k/10*Math.PI*2-Math.PI/2,rr2=k%2?3.5:8;x.lineTo(ix+Math.cos(a)*rr2,it.y+Math.sin(a)*rr2)}x.closePath();x.fill()}
+  else if(it.t==='e'){if(it.dead)return;const p=ePos(it),px2=p.x-G.cam;x.strokeStyle='#0f0a22';x.lineWidth=2.5;
+    if(it.k==='blob'){const sq=Math.sin(t/110)*2.5;x.fillStyle='#9b6bd6';x.beginPath();x.moveTo(px2-17,GY);x.quadraticCurveTo(px2-18,GY-26-sq,px2,GY-27-sq);x.quadraticCurveTo(px2+18,GY-26-sq,px2+17,GY);x.closePath();x.fill();x.stroke();
+      x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(px2-6,GY-19-sq,5,3,-.5,0,7);x.fill();
+      x.fillStyle='#fff';x.fillRect(px2-8+p.d*3,GY-17-sq,6,7);x.fillRect(px2+2+p.d*3,GY-17-sq,6,7);x.fillStyle='#0f0a22';x.fillRect(px2-6+p.d*4,GY-15-sq,3,4);x.fillRect(px2+4+p.d*4,GY-15-sq,3,4)}
+    else{const fl=Math.sin(t/60)*9;x.fillStyle='#4a3d7a';[-1,1].forEach(k=>{x.beginPath();x.moveTo(px2+k*6,p.y-2);x.lineTo(px2+k*24,p.y-8-fl);x.lineTo(px2+k*18,p.y+4);x.lineTo(px2+k*8,p.y+5);x.closePath();x.fill();x.stroke()});
+      x.fillStyle='#3a2d68';x.beginPath();x.arc(px2,p.y,11,0,7);x.fill();x.stroke();x.fillStyle='#f2cf86';x.fillRect(px2-6,p.y-4,4,4);x.fillRect(px2+2,p.y-4,4,4);x.fillStyle='#fff';x.fillRect(px2-4,p.y+5,2,4);x.fillRect(px2+2,p.y+5,2,4)}}
   else if(it.t==='f'){const c=it.got?'#f2cf86':'#fff';x.fillStyle='#3a2d68';x.fillRect(ix-3,GY-120,7,120);x.strokeStyle='#0f0a22';x.lineWidth=2;x.strokeRect(ix-3,GY-120,7,120);
     const wv=Math.sin(t/150)*5;x.fillStyle=c;x.beginPath();x.moveTo(ix+4,GY-118);x.quadraticCurveTo(ix+28,GY-112+wv,ix+52,GY-104);x.quadraticCurveTo(ix+28,GY-96+wv,ix+4,GY-88);x.closePath();x.fill();x.stroke();txt(String(it.lv+1),ix+22,GY-103,14,'#e88aa8')}}
 
@@ -213,10 +233,15 @@ function frame(t){const dt=Math.min(.04,(t-last)/1000);last=t;const s=G;
       s.items=s.items.filter(it=>{
         if(it.t==='c'){if(Math.abs(it.x-wx)<20&&Math.abs(it.y-py)<30){s.coins++;U.beep(1200,.05,.06);s.parts.push({x:it.x,y:it.y,vx:0,vy:-60,a:1,s:'+10'});return false}}
         else if(it.t==='k'){if(s.inv<=0&&wx+8>it.x&&wx-8<it.x+it.w&&py+24>it.y&&py-26<it.y+it.h)die()}
-        else if(it.t==='t'){if(s.vy>=0&&wx+9>it.x&&wx-9<it.x+it.w&&py+24>=it.y-2&&py+24<=it.y+it.h+14){s.vy=-1020;s.on=null;s.jumps=1;s.air=1;it.sq=.25;U.beep(330,.12,.08);setTimeout(()=>U.beep(660,.1,.06),70)}}
+        else if(it.t==='t'){if(s.vy>=0&&wx+9>it.x&&wx-9<it.x+it.w&&py+24>=it.y-2&&py+24<=it.y+it.h+14){s.vy=-1020;s.on=null;s.jumps=1;s.air=1;s.jh=false;it.sq=.25;U.beep(330,.12,.08);setTimeout(()=>U.beep(660,.1,.06),70)}}
         else if(it.t==='s'){if(s.inv<=0&&Math.abs(it.x-wx)<it.l+12&&hitSpin(it,wx))die()}
         else if(it.t==='l'){const ly=laserY(it);if(s.inv<=0&&wx+9>it.x&&wx-9<it.x+it.w&&py+24>ly-4&&py-26<ly+4)die()}
         else if(it.t==='f'){if(!it.got&&wx>=it.x){it.got=1;levelUp(it.lv)}}
+        else if(it.t==='g'){if(Math.abs(it.x-wx)<26&&Math.abs(it.y-py)<36){s.coins+=5;U.beep(1400,.12,.07);s.parts.push({x:it.x,y:it.y,vx:0,vy:-60,a:1.3,s:'+50'});return false}}
+        else if(it.t==='e'&&!it.dead){const p=ePos(it),top=it.k==='blob'?GY-26:p.y-11,bot=it.k==='blob'?GY:p.y+11;
+          if(wx+9>p.x-15&&wx-9<p.x+15&&py+24>top&&py-26<bot){
+            if(s.vy>0&&py+24<top+16){it.dead=1;s.vy=-560;s.jumps=1;s.on=null;s.air=1;s.jh=false;s.bonus+=25;U.beep(240,.1,.08);s.parts.push({x:p.x,y:top-12,vx:0,vy:-60,a:1,s:'+25'});for(let k=0;k<12;k++)s.parts.push({x:p.x,y:top+6,vx:(Math.random()-.5)*220,vy:-Math.random()*200,a:.9,c:it.k==='blob'?'#b48ae8':'#5a4a8a'})}
+            else if(s.inv<=0)die()}}
         return it.x+(it.w||0)+(it.l||0)+60>Math.min(s.cam,s.fx[s.lvl]-300)});
       s.segs=s.segs.filter(q=>q.x+q.w>Math.min(s.cam-60,s.fx[s.lvl]-300));s.gen()}}
   draw(t,dt);raf=requestAnimationFrame(frame)}
@@ -239,8 +264,7 @@ function draw(t,dt){const s=G,L=lv(s.lvl),gr=x.createLinearGradient(0,0,0,SH);gr
   const a0=s.fx[s.lvl]!=null?s.fx[s.lvl]:PX,a1=s.fx[s.lvl+1]!=null?s.fx[s.lvl+1]:(s.genLv===s.lvl?s.lvEnd+80:a0+LEN),pr=Math.max(0,Math.min(1,(s.cam+PX-a0)/(a1-a0)));
   x.fillStyle='rgba(15,10,34,.6)';rr(W/2-100,62,200,34,10);x.fill();txt('LEVEL '+(s.lvl+1)+' · '+L.n.toUpperCase(),W/2,75,13,'#fff');
   x.fillStyle='rgba(255,255,255,.2)';rr(W/2-88,85,176,6,3);x.fill();x.fillStyle='#f2cf86';rr(W/2-88,85,Math.max(6,176*pr),6,3);x.fill();
-  const el=(performance.now()-s.t0)/1000;
-  if(el<3.5){x.globalAlpha=Math.max(0,1-el/3.5);txt('Tik = springen',W/2,SH-70,20,'#fff');txt('nog een keer = dubbele sprong',W/2,SH-44,15,'#fff');x.globalAlpha=1}}
+}
 
 let mode=false;
 function showDay(){const v=store('obbyrun_day_'+today());$('dayS').textContent=`Daily van ${dayName()}`+(v?` · jouw dagrecord: ${v}`:'')}
