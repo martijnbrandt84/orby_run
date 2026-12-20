@@ -39,7 +39,7 @@ button.alt{background:#fff;font-size:19px;padding:12px 20px 8px;min-height:46px}
     <canvas id="cv" aria-label="Obby Run speelveld"></canvas>
     <div class="ov" id="start">
       <h2>Obby Run</h2>
-      <p>Je rent vanzelf. Kort tikken is een klein sprongetje, ingedrukt houden een hoge sprong. In de lucht kun je nog een keer springen.</p>
+      <p>Je rent vanzelf. Tik om te springen, tik nog een keer in de lucht voor een dubbele sprong.</p>
       <p class="sub">Spring bovenop vijanden om ze te verslaan. Splitst de baan, dan is bovenlangs lastiger maar ligt het vol munten.</p>
       <p class="sub">Elk vlaggetje is een nieuw level. Ga je fout, dan begin je weer bij de vlag van dat level. Bij een nieuwe vlag krijg je een leven terug.</p>
       <p class="sub" id="dayS"></p>
@@ -157,10 +157,6 @@ function jump(){const s=G;if(!s||s.over||s.dead>0||s.hold>0)return;
   if(s.on||(s.air<.09&&s.jumps===0)){s.vy=-640;s.jumps=1;s.on=null;s.air=1;s.jh=true;U.beep(520,.05,.06)}
   else if(s.jumps<2){s.vy=-560;s.jumps=2;s.jh=true;U.beep(700,.05,.06);for(let i=0;i<8;i++)s.parts.push({x:s.cam+PX,y:s.py+20,vx:(Math.random()-.5)*120,vy:Math.random()*80,a:.8,c:'#fff'})}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-/* loslaten tijdens het omhoog gaan maakt de sprong lager */
-function release(){const s=G;if(s&&s.jh){s.jh=false;if(s.vy<-200)s.vy*=.45}}
-cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
-addEventListener('keyup',e=>{if([' ','ArrowUp','w','W'].includes(e.key))release()});
 addEventListener('keydown',e=>{if(e.repeat)return;if([' ','ArrowUp','w','W'].includes(e.key)){e.preventDefault();if(G&&G.running&&!G.over)jump();else if(!$('end').hidden)begin();else if(!$('start').hidden)begin(true)}});
 
 function die(){const s=G;if(s.dead>0||s.over||window.OBBY_GOD)return;s.lives--;s.dead=1.1;s.on=null;U.buzz(250);U.beep(180,.35);s.msgs.push({s:s.lives>0?'Au! Opnieuw':'Game over',a:1.3});
