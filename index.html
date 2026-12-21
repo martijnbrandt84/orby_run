@@ -246,7 +246,7 @@ function scoot(sx,t){x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillStyle='rgba(255
   x.fillStyle='#f2cf86';x.fillRect(sx-26,GY-34,18,14);x.strokeRect(sx-26,GY-34,18,14);x.fillStyle='#e8545a';x.fillRect(sx-22,GY-29,10,4)}
 function pkg(bx,by,h){x.fillStyle='#c89a62';x.fillRect(bx-15,by-h,30,h);x.strokeStyle='#0f0a22';x.lineWidth=2;x.strokeRect(bx-15,by-h,30,h);x.fillStyle='#e8c890';x.fillRect(bx-4,by-h,8,h);if(h>26){x.strokeStyle='#0f0a22';x.beginPath();x.moveTo(bx-15,by-26);x.lineTo(bx+15,by-26);x.stroke()}}
 function delivery(it,t){const c=G.cam;if(it.k<it.xs.length&&it.on){const tx=it.xs[it.k],a=Math.max(0,Math.min(1,1-(tx-(c+PX)-120)/250));x.fillStyle=`rgba(15,10,34,${.1+a*.35})`;x.beginPath();x.ellipse(tx-c,GY+1,8+a*12,3+a*2,0,0,7);x.fill()}
-  for(const b of it.bx)pkg(b.x-c,b.y,b.h);if(!it.on)return;const dx=it.cx-c,dy=GY-215+Math.sin(t/300)*4;
+  for(const b of it.bx)pkg(b.x-c,b.y,b.h);if(!it.on)return;const dx=it.cx-c,dy=GY-170+Math.sin(t/300)*4;
   if(it.k<it.xs.length){x.strokeStyle='#0f0a22';x.lineWidth=2;x.beginPath();x.moveTo(dx,dy+8);x.lineTo(dx,dy+18);x.stroke();pkg(dx,dy+18+26*it.stk[it.k],26*it.stk[it.k])}
   x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillStyle='#5a5f6e';x.fillRect(dx-18,dy-6,36,14);x.strokeRect(dx-18,dy-6,36,14);x.fillStyle='#0f0a22';x.fillRect(dx-12,dy-2,24,6);x.fillStyle='#7fe8ff';x.fillRect(dx-6,dy-1,4,4);x.fillRect(dx+2,dy-1,4,4);
   [-1,1].forEach(k=>{x.fillStyle='#4a4f60';x.fillRect(dx+k*15-2,dy-12,4,6);const pw=22*Math.abs(Math.cos(t/40+k));x.fillStyle='#cfc4ee';x.fillRect(dx+k*15-pw/2,dy-15,pw,4);x.strokeRect(dx+k*15-pw/2,dy-15,pw,4)})}
@@ -330,6 +330,12 @@ function frame(t){const dt=Math.min(.04,(t-last)/1000);last=t;const s=G;
         else if(it.t==='e'){if(it.dz>0)it.dz-=dt;const p=ePos(it),top=it.k==='bot'?GY-36:p.y-12,bot=it.k==='bot'?GY:p.y+12;
           if(!(it.dz>0)&&wx+9>p.x-15&&wx-9<p.x+15&&py+24>top&&py-26<bot){
             if(s.vy>0&&py+24<top+16){it.dz=.8;bounce(p.x,top)}else if(s.inv<=0)die()}}
+        else if(it.t==='dd'){
+          if(!it.on&&wx>it.x-150){it.on=1;it.cx=s.cam+W+40}
+          if(it.on){const tg=it.k<it.xs.length?it.xs[it.k]:s.cam+W+200;it.cx+=Math.max(-700*dt,Math.min(700*dt,tg-it.cx));
+            if(it.k<it.xs.length&&wx>it.xs[it.k]-200&&Math.abs(it.cx-it.xs[it.k])<14){it.bx.push({x:it.xs[it.k],h:26*it.stk[it.k],y:GY-150,vy:0,land:0});it.k++;U.beep(300,.08,.05)}
+            for(const b of it.bx){if(!b.land){b.vy+=1500*dt;b.y+=b.vy*dt;if(b.y>=GY){b.y=GY;b.land=1;b.seg={x:b.x-15,w:30,y:GY-b.h,py:GY-b.h,y0:GY-b.h,lv:s.lvl,flt:1,box:1};s.segs.push(b.seg);U.beep(140,.08,.06)}}
+              if(s.inv<=0&&wx+9>b.x-15&&wx-9<b.x+15&&py+24>b.y-b.h+6&&py-26<b.y)die()}}}
         else if(it.t==='gb'){if(it.lock==null&&wx>it.px-230){const f=((s.tm/it.per+it.ph)%1+1)%1;it.lock=f>.45&&f<.95?.7:.2}const g=gateA(it),ang=g.a*1.5,c=Math.cos(ang),sn=Math.sin(ang),ax=it.px,ay=GY-30;if(s.inv<=0&&wx>ax-90&&wx<ax+14&&hitSeg(ax-34*c,ay-34*sn,ax-72*c,ay-72*sn,wx,7))die()}
         else if(it.t==='sb'){
           if(it.st===0&&wx>it.xs-300){it.st=1;it.cx=it.xs;it.ct=0;it.dz=0}
