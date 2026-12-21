@@ -89,17 +89,17 @@ function heart(cx,cy,on){x.save();x.translate(cx,cy);x.globalAlpha=on?1:.25;x.fi
 
 /* Elk level heeft een eigen kleur en een nieuw soort hindernis; vanaf level 8 komt alles door elkaar en gaat het steeds sneller. */
 const LV=[
-  {n:'Start',p:['gap','kill','high','bot','split'],g:'#5fbf7a',a:'#7fc8c0',s:['#7fb8e8','#cfe6fb']},
-  {n:'Liften',p:['lift','lift','gate','drone','split'],g:'#6f9be0',a:'#b9a6e6',s:['#8fb4ec','#e4eeff']},
-  {n:'Valblokken',p:['fall','fall','delivery','scooter','bouncer','split'],g:'#d99a74',a:'#f2cf86',s:['#f0a989','#fde3c8']},
-  {n:'Springkussens',p:['tramp','tramp','bouncer','gate','chasm','split'],g:'#d87598',a:'#f2cf86',s:['#b9a6e6','#f6d9ea']},
-  {n:'IJsbaan',p:['ice','ice','drone','delivery','chasm','split'],g:'#e8f6ff',a:'#9cc9e8',s:['#6fa8dc','#e6f3ff'],snow:1},
-  {n:'Draaibalken',p:['spin','spin','scooter','bouncer','split'],g:'#4fa89f',a:'#e88aa8',s:['#5a8fd0','#bfe0f5']},
-  {n:'Verdwijnblokken',p:['blink','blink','gate','bouncer','split'],g:'#7d6bc4',a:'#f2cf86',s:['#8f7fd6','#e9e2ff']},
-  {n:'Lasers',p:['laser','laser','scooter','drone','split'],g:'#6b5bb0',a:'#9cc9e8',s:['#1f1a40','#4a3d7a'],night:1},
-  {n:'Loopbanden',p:['belt','belt','delivery','scooter','split'],g:'#8a8f9e',a:'#f2cf86',s:['#c9b38a','#f4ead2']},
-  {n:'Mini-blokjes',p:['tiny','tiny','bouncer','gate','chasm','split'],g:'#7fb0d8',a:'#b9a6e6',s:['#a8d4f5','#ffffff']},
-  {n:'Ventilatorput',p:['vent','vent','drone','delivery','split'],g:'#5fbf9a',a:'#ffffff',s:['#78c6d8','#e2f7f2']},
+  {n:'Start',r:['gap','kill','bot','gap','split','kill'],p:['gap','kill','high','bot','split'],g:'#5fbf7a',a:'#7fc8c0',s:['#7fb8e8','#cfe6fb']},
+  {n:'Liften',r:['lift','drone','gate','lift','vent','split','lift'],p:['lift','lift','gate','vent','drone','split'],g:'#6f9be0',a:'#b9a6e6',s:['#8fb4ec','#e4eeff']},
+  {n:'Valblokken',r:['fall','delivery','scooter','fall','chasm','fall'],p:['fall','fall','delivery','scooter','bouncer','split'],g:'#d99a74',a:'#f2cf86',s:['#f0a989','#fde3c8']},
+  {n:'Springkussens',r:['tramp','vent','bouncer','tramp','split','gate','tramp'],p:['tramp','tramp','vent','bouncer','gate','chasm','split'],g:'#d87598',a:'#f2cf86',s:['#b9a6e6','#f6d9ea']},
+  {n:'IJsbaan',r:['ice','drone','delivery','ice','chasm','ice'],p:['ice','ice','drone','delivery','chasm','split'],g:'#e8f6ff',a:'#9cc9e8',s:['#6fa8dc','#e6f3ff'],snow:1},
+  {n:'Draaibalken',r:['spin','scooter','vent','spin','split','bouncer','spin'],p:['spin','spin','scooter','vent','bouncer','split'],g:'#4fa89f',a:'#e88aa8',s:['#5a8fd0','#bfe0f5']},
+  {n:'Verdwijnblokken',r:['blink','gate','drone','blink','split','blink'],p:['blink','blink','gate','bouncer','split'],g:'#7d6bc4',a:'#f2cf86',s:['#8f7fd6','#e9e2ff']},
+  {n:'Lasers',r:['laser','scooter','vent','laser','drone','split','laser'],p:['laser','laser','scooter','vent','drone','split'],g:'#6b5bb0',a:'#9cc9e8',s:['#1f1a40','#4a3d7a'],night:1},
+  {n:'Loopbanden',r:['belt','delivery','gate','belt','scooter','split','belt'],p:['belt','belt','delivery','scooter','split'],g:'#8a8f9e',a:'#f2cf86',s:['#c9b38a','#f4ead2']},
+  {n:'Mini-blokjes',r:['tiny','vent','bouncer','tiny','chasm','tiny'],p:['tiny','tiny','vent','bouncer','gate','chasm','split'],g:'#7fb0d8',a:'#b9a6e6',s:['#a8d4f5','#ffffff']},
+  {n:'Ventilatorput',r:['vent','drone','delivery','vent','split','bouncer','vent'],p:['vent','vent','drone','delivery','split'],g:'#5fbf9a',a:'#ffffff',s:['#78c6d8','#e2f7f2']},
   {n:'Alles door elkaar',p:['gap','kill','lift','fall','tramp','spin','laser','tiny','high','ice','blink','belt','vent','bot','drone','delivery','gate','bouncer','scooter','chasm','split'],g:'#b07ad0',a:'#f2cf86',s:['#3a2d68','#e88aa8']}];
 const lv=i=>LV[Math.min(i,LV.length-1)];
 
@@ -111,8 +111,8 @@ const dayName=()=>new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'lo
 function newGame(daily){
   const START=Math.max(0,Math.min(20,window.OBBY_START|0));
   const R=rng(daily?(today()*2654435761)%2147483646+1:Date.now()%100000);
-  const s={daily,bm:1,tm:0,cam:0,py:GY-40,vy:0,jumps:0,on:null,air:0,lives:3,coins:0,dist:0,bonus:0,inv:0,dead:0,lvl:START,flash:0,sh:0,bl:0,cb:0,ct:0,seen:{},sig:1,
-    msgs:[],parts:[],segs:[],items:[],genX:0,genLv:START,lvEnd:500+LEN,fx:{},over:false,sp:165+START*12,t0:performance.now()};
+  const s={daily,bm:1,tm:0,cam:0,py:GY-40,vy:0,jumps:0,on:null,air:0,lives:3,coins:0,dist:0,bonus:0,inv:0,dead:0,lvl:START,flash:0,sh:0,bl:0,cb:0,ct:0,seen:{},ri:0,hist:[],
+    msgs:[],parts:[],segs:[],items:[],genX:0,genLv:START,lvEnd:0,fx:{},over:false,sp:165+START*12,t0:performance.now()};
   s.fx[START]=PX;
   function plat(w,y,o){const q=Object.assign({x:s.genX,w,y,py:y,y0:y,lv:s.genLv},o||{});s.segs.push(q);s.genX+=w;return q}
   const coin=(cx,cy)=>s.items.push({t:'c',x:cx,y:cy});
@@ -136,10 +136,10 @@ function newGame(daily){
     ice(d,e){const q=plat(240,GY,{ice:1});kb(q.x+q.w-46,30);if(e)hint(q.x+q.w-10,d);for(let i=0;i<4;i++)coin(q.x+40+i*30,GY-40);s.genX+=120+Math.min(d,10)*4;plat(170,GY)},
     belt(d){const q=plat(270,GY,{belt:1});if(d>=8)kb(q.x+150);s.genX+=95+Math.min(d,10)*2;const e=plat(170,GY);coin(e.x-50,GY-130)},
     blink(d,e){const n=3+(d>=8?1:0),per=e?3:Math.max(1.7,2.4-d*.05);for(let i=0;i<n;i++){s.genX+=50+R()*16;const q=plat(90,GY-(i%2)*24,{k:'b',per,ph:i*.3,flt:1});coin(q.x+45,q.y-34)}s.genX+=60;plat(170,GY)},
-    /* ventilatorput: loop het gat in; de ventilator blaast je omhoog tot een vaste zweefhoogte met munten.
-       Met een sprong in de luchtstroom pak je de bonusmunten erboven */
-    vent(d){plat(170,GY);const w=Math.round(lsp(d)*1.4+40);s.items.push({t:'v',x:s.genX,w});
-      for(let i=0;i<4;i++)coin(s.genX+w*.4+i*w*.17,GY-190);for(let i=0;i<5;i++)coin(s.genX+w*(.55+i*.075),GY-274);s.genX+=w;plat(180,GY)},
+    /* ventilatorput: een smal kuiltje met een ventilator; loop je erin, dan blaast hij je met één stoot omhoog,
+       langs een boog munten en over de killbricks erachter. Spring je eroverheen, dan moet je die killbricks zelf nemen */
+    vent(d){const sp=lsp(d);plat(170,GY);const vx=s.genX,w=60;s.items.push({t:'v',x:vx,w});
+      for(let i=1;i<=5;i++){const t=i*.15;coin(vx+t*sp,GY-24-(820*t-950*t*t))}s.genX+=w;plat(360,GY);const kx=Math.max(vx+w+8,vx+.43*sp-29);kb(kx);kb(kx+30)},
     /* robot loopt heen en weer; erop landen = stuiteren */
     bot(d,e){const q=plat(340,GY),n=!e&&d>=4&&R()<.5?2:1;for(let i=0;i<n;i++){const a=q.x+90+i*120,b=a+(n>1?90:200);s.items.push({t:'e',k:'bot',x:a,x0:a,x1:b,w:b-a+30,v:e?38:45+Math.min(d,10)*5,ph:R()*2})}coin(q.x+170,GY-110);coin(q.x+200,GY-110)},
     drone(d,e){const q=plat(330,GY);s.items.push({t:'e',k:'drone',x:q.x+160,x0:q.x+180,w:40,yc:GY-70,amp:42,v:e?1.5:2+Math.min(d,10)*.12,ph:R()*6});coin(q.x+180,GY-150)},
@@ -167,8 +167,11 @@ function newGame(daily){
     tiny(d){const n=4+(d>=8?1:0);for(let i=0;i<n;i++){s.genX+=52+R()*22;const q=plat(50,GY-10-R()*40);coin(q.x+25,q.y-34)}s.genX+=60;plat(170,GY)}};
   s.gen=function(){while(s.genX<s.cam+W*2){
       if(s.genX===0){plat(500,GY);continue}
-      if(s.genX>=s.lvEnd){s.genLv++;const q=plat(280,GY,{cp:1});s.items.push({t:'f',x:q.x+80,lv:s.genLv});s.fx[s.genLv]=q.x+80;s.lvEnd=s.genX+LEN+Math.min(s.genLv,10)*60;s.sig=1;continue}
-      const pp=lv(s.genLv).p,nm=window.OBBY_PIECE||(s.sig?pp[0]:pp[Math.floor(R()*pp.length)]),e=!s.seen[nm];s.sig=0;s.seen[nm]=1;
+      /* levels 1-11 volgen hun vaste opbouw (r); vanaf 'Alles door elkaar' willekeurig, zonder herhaling vlak na elkaar */
+      const L=lv(s.genLv),rec=L.r;if(!s.lvEnd)s.lvEnd=s.genX+(rec?rec.length*380:LEN);
+      if(rec?s.ri>=rec.length:s.genX>=s.lvEnd){s.genLv++;const q=plat(280,GY,{cp:1});s.items.push({t:'f',x:q.x+80,lv:s.genLv});s.fx[s.genLv]=q.x+80;s.ri=0;const r2=lv(s.genLv).r;s.lvEnd=s.genX+(r2?r2.length*380:LEN+Math.min(s.genLv,10)*60);continue}
+      let nm=window.OBBY_PIECE;if(rec){nm=nm||rec[s.ri];s.ri++}else if(!nm){do nm=L.p[Math.floor(R()*L.p.length)];while(s.hist.includes(nm));s.hist=[...s.hist,nm].slice(-3)}
+      const e=!s.seen[nm];s.seen[nm]=1;
       if(!e&&['laser','spin','delivery','gate','bouncer','scooter'].includes(nm)&&R()<.35){plat(150,GY);s.items.push({t:'p',k:'shield',x:s.genX-70,y:GY-130})}
       P[nm](s.genLv,e)}};
   s.gen();
@@ -197,7 +200,7 @@ function respawn(){const s=G,f=s.fx[s.lvl];let q=s.segs.find(c=>!c.k&&!c.flt&&c.
   if(!q){s.gen();q=s.segs.find(c=>!c.k&&!c.flt&&c.y===GY&&c.w>=150&&c.x+c.w>s.cam+PX)}
   s.cam=q.x+14-PX;s.py=q.y-24;s.on=q;s.vy=0;s.jumps=0;s.air=0;s.bm=1;s.inv=0;s.hold=.7;
   for(const c of s.segs)if(c.x>=q.x&&c.k==='f'){c.ft=-1;c.fv=0;c.y=c.py=c.y0}
-  for(const it of s.items){if(it.x<q.x)continue;if(it.t==='sb'||it.t==='sc')it.st=0;if(it.t==='gb')it.lock=null;if(it.t==='e')it.dz=0;if(it.t==='dd'){const g=it.bx.map(b=>b.seg);s.segs=s.segs.filter(c=>!g.includes(c));it.bx=[];it.k=0;it.on=0}}}
+  for(const it of s.items){if(it.x<q.x)continue;if(it.t==='sb'||it.t==='sc')it.st=0;if(it.t==='v'&&s.vu===it)s.vu=null;if(it.t==='gb')it.lock=null;if(it.t==='e')it.dz=0;if(it.t==='dd'){const g=it.bx.map(b=>b.seg);s.segs=s.segs.filter(c=>!g.includes(c));it.bx=[];it.k=0;it.on=0}}}
 /* combo: pak je munten (of stuiter je op robots) snel na elkaar, dan telt elke munt dubbel, drie keer, tot vijf keer */
 /* stofwolkje: klein en kort; even groot bij afzetten, dubbele sprong en landen */
 function dust(xw,y,n){for(let k=0;k<n;k++)G.parts.push({x:xw+(k-(n-1)/2)*7,y:y-3,vx:(k-(n-1)/2)*26,vy:-8-Math.random()*8,a:.5,r:2.5+Math.random()*1.5,puff:1})}
@@ -277,10 +280,10 @@ function seg(q){let sx=q.x-G.cam;if(sx>W||sx+q.w<0)return;const L=lv(q.lv);
   block(sx,q.y,q.w,BOT-q.y,q.y<GY?L.a:L.g);if(q.cp){x.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<q.w;k+=28)x.fillRect(sx+k,q.y+8,14,8)}}
 function item(it,t){const ix=it.x-G.cam;
   if(it.t==='c'){x.fillStyle='#f2cf86';x.strokeStyle='#8a5a00';x.lineWidth=2;x.beginPath();x.ellipse(ix,it.y,8*Math.abs(Math.cos(t/250+it.x)),9,0,0,7);x.fill();x.stroke()}
-  else if(it.t==='v'){x.fillStyle='rgba(255,255,255,.2)';x.fillRect(ix,GY-300,it.w,BOT-GY+300);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;x.lineCap='round';
-    for(let k=0;k<10;k++){const lx=ix+12+(k*41)%(it.w-24),ly=BOT-((G.tm*220+k*67)%(BOT-GY+300));x.beginPath();x.moveTo(lx,ly);x.quadraticCurveTo(lx+7,ly-11,lx,ly-22);x.stroke()}x.lineCap='butt';
-    const fy=Math.min(BOT-24,GY+110),cx=ix+it.w/2;x.fillStyle='#4a4f60';x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillRect(cx-72,fy,144,24);x.strokeRect(cx-72,fy,144,24);
-    x.save();x.translate(cx,fy);x.scale(1,.3);x.rotate(G.tm*14);x.fillStyle='#cfc4ee';for(let k=0;k<4;k++){x.rotate(Math.PI/2);x.beginPath();x.ellipse(30,0,28,10,0,0,7);x.fill();x.stroke()}x.restore();x.fillStyle='#2a2340';x.beginPath();x.arc(cx,fy,6,0,7);x.fill()}
+  else if(it.t==='v'){x.fillStyle='rgba(255,255,255,.22)';x.fillRect(ix+4,GY-150,it.w-8,190);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=3;x.lineCap='round';
+    for(let k=0;k<4;k++){const lx=ix+12+k*12,ly=GY+30-((G.tm*260+k*53)%180);x.beginPath();x.moveTo(lx,ly);x.quadraticCurveTo(lx+5,ly-9,lx,ly-18);x.stroke()}x.lineCap='butt';
+    const fy=GY+34,cx=ix+it.w/2;x.fillStyle='#4a4f60';x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillRect(ix,fy,it.w,16);x.strokeRect(ix,fy,it.w,16);
+    x.save();x.translate(cx,fy);x.scale(1,.3);x.rotate(G.tm*16);x.fillStyle='#cfc4ee';for(let k=0;k<4;k++){x.rotate(Math.PI/2);x.beginPath();x.ellipse(14,0,13,6,0,0,7);x.fill();x.stroke()}x.restore();x.fillStyle='#2a2340';x.beginPath();x.arc(cx,fy,4,0,7);x.fill()}
   else if(it.t==='k'&&it.sp){x.fillStyle='#3a2d68';x.fillRect(ix,0,it.w,it.y);x.fillStyle=`hsl(0,90%,${50+10*Math.sin(t/120)}%)`;x.strokeStyle='#0f0a22';x.lineWidth=2;for(let k=0;k<it.w;k+=20){x.beginPath();x.moveTo(ix+k,it.y);x.lineTo(ix+k+20,it.y);x.lineTo(ix+k+10,it.y+it.h);x.closePath();x.fill();x.stroke()}}
   else if(it.t==='k'){x.fillStyle=`hsl(0,90%,${50+10*Math.sin(t/120)}%)`;x.fillRect(ix,it.y,it.w,it.h);x.strokeStyle='#0f0a22';x.lineWidth=2;x.strokeRect(ix,it.y,it.w,it.h)}
   else if(it.t==='t'){const q=it.sq>0?it.sq*30:0;x.fillStyle='#3a2d68';x.fillRect(ix+2,it.y+it.h-4,it.w-4,6);x.strokeStyle='#0f0a22';x.lineWidth=4;x.beginPath();for(let k=0;k<5;k++)x.lineTo(ix+8+(k%2)*(it.w-16),it.y+it.h-4-k*(it.h-4+(3-q*.3))/4);x.stroke();
@@ -310,7 +313,7 @@ function frame(t){const dt=Math.min(.04,(t-last)/1000);last=t;const s=G;
       s.cam+=s.sp*s.bm*dt;s.dist=Math.max(s.dist,s.cam);const wx=s.cam+PX;
       if(s.on&&(wx-9>s.on.x+s.on.w||wx+9<s.on.x||!solid(s.on)))s.on=null;
       if(s.on){s.py=s.on.y-24;s.vy=0;s.air=0;if(s.on.k==='f'&&s.on.ft<0)s.on.ft=0}
-      else{s.air+=dt;s.vy+=(s.bl>0&&s.vy>-100?650:1900)*dt;if(s.bl>0&&s.vy>130)s.vy=130;const vt=s.items.find(it=>it.t==='v'&&wx>it.x&&wx<it.x+it.w);if(vt){const f=Math.max(0,Math.min(1,(s.py+24-(GY-170))/120)),tg=-1000*f;if(s.vy>tg)s.vy+=(tg-s.vy)*Math.min(1,6*dt)}const ny=s.py+s.vy*dt;let land=null;
+      else{s.air+=dt;s.vy+=(s.bl>0&&s.vy>-100?650:1900)*dt;if(s.bl>0&&s.vy>130)s.vy=130;const vt=s.items.find(it=>it.t==='v'&&wx>it.x&&wx<it.x+it.w);if(vt&&s.vu!==vt&&s.py+24>GY-60){s.vu=vt;s.vy=Math.min(s.vy,-820);s.jumps=1;U.beep(220,.18,.06);dust(wx,GY,4)}const ny=s.py+s.vy*dt;let land=null;
         if(s.vy>=0)for(const q of s.segs){if(wx+9>q.x&&wx-9<q.x+q.w&&solid(q)&&s.py+24<=q.py+4&&ny+24>=q.y){land=q;break}}
         if(land){if(s.vy>420)dust(wx,land.y,3);s.on=land;s.py=land.y-24;s.vy=0;s.jumps=0;s.air=0;if(land.k==='f'&&land.ft<0)land.ft=0}else s.py=ny}
       if(s.py>BOT+40)die('fall');if(s.bl>0)s.bl-=dt;if(s.ct>0)s.ct-=dt;if(s.inv>0)s.inv-=dt;
