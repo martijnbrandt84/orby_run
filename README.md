@@ -5,6 +5,7 @@ Je bent de enige mens in een stad die door robots wordt gerund. Je rent vanzelf.
 - Vier wijken van drie levels: de straat, het bezorgcentrum, het datacenter en de daken. Daarna alles door elkaar, steeds in een andere wijk.
 - Vaste kleurtaal: rood doet pijn, geel helpt, blauw verandert, oranje knipperen is een waarschuwing.
 - Elk level: de hoofdhindernis aan begin, midden en eind, met daartussen een nieuwe tegenstander, een keuzeroute en een loting.
+- Robotduiven: niet springen, eronderdoor rennen. Schoorsteenrobot: schrikt van je sprong en spuwt vuur, dus spring laat.
 - Ga je fout, dan begin je opnieuw bij de vlag van het level.
 - Daily obby: iedereen speelt vandaag dezelfde baan, elke dag een andere.
 
