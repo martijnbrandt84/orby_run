@@ -6,6 +6,7 @@ Je bent de enige mens in een stad die door robots wordt gerund. Je rent vanzelf.
 - Het seizoen wordt per run geloot, het weer per level. Bij de daily is dat voor iedereen gelijk. Het verandert alleen hoe het eruitziet, niet hoe moeilijk het is.
 - Vaste kleurtaal: rood doet pijn, geel helpt, blauw verandert, oranje knipperen is een waarschuwing.
 - Elk level: de hoofdhindernis aan begin, midden en eind, met daartussen een nieuwe tegenstander, een keuzeroute en een loting.
+- Robotfamilie: rode ogen is gevaarlijk, een gele kap betekent dat je erop kunt stuiteren. Combinaties (`cb` per level) zetten twee bekende dingen achter elkaar.
 - Robotduiven: niet springen, eronderdoor rennen. Schoorsteenrobot: schrikt van je sprong en spuwt vuur, dus spring laat.
 - Ga je fout, dan begin je opnieuw bij de vlag van het level.
 - Daily obby: iedereen speelt vandaag dezelfde baan, elke dag een andere.
