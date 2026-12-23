@@ -150,7 +150,7 @@ function newGame(daily){
     laser(d,e){const q=plat(330,GY);s.items.push({t:'l',x:q.x+150,w:72,per:e?2.8:Math.max(1.3,2.1-d*.07),ph:R()*6,y:GY-48});coin(q.x+186,GY-140)},
     ice(d,e){const q=plat(240,GY,{ice:1});kb(q.x+q.w-46,30);if(e)hint(q.x+q.w-10,d);for(let i=0;i<4;i++)coin(q.x+40+i*30,GY-40);s.genX+=120+Math.min(d,10)*4;plat(170,GY)},
     belt(d){const q=plat(270,GY,{belt:1});if(d>=8)kb(q.x+150);s.genX+=95+Math.min(d,10)*2;const e=plat(170,GY);coin(e.x-50,GY-130)},
-    blink(d,e){const n=3+(d>=8?1:0),per=e?3:Math.max(1.7,2.4-d*.05);for(let i=0;i<n;i++){s.genX+=50+R()*16;const q=plat(90,GY-(i%2)*24,{k:'b',per,ph:i*.3,flt:1});coin(q.x+45,q.y-34)}s.genX+=60;plat(170,GY)},
+    blink(d,e){const n=3+(d>=12?1:0),per=e?3:Math.max(1.8,2.5-d*.05);for(let i=0;i<n;i++){s.genX+=50+R()*16;const q=plat(90,GY-(i%2)*24,{k:'b',per,ph:i*.3,flt:1});coin(q.x+45,q.y-34)}s.genX+=60;plat(170,GY)},
     /* putdeksel: een kolom stoom blaast je omhoog, ook als je er in de lucht doorheen vliegt.
        Loop je erin, dan kom je op de afzettingen neer: spring in de lucht nog een keer. Spring je erin, dan haal je het dek met munten */
     vent(d,e){const sp=lsp(d),q=plat(150+Math.round(1.45*sp)+170,GY),vx=q.x+150,w=44;s.items.push({t:'v',x:vx,w,pop:0});
