@@ -110,8 +110,8 @@ const LV=[
   /* daken: de grond zelf beweegt. Kijk waar je landt. */
   {n:'De glazenwassers',w:'daken',t:'avond',h:'lift',v:'rook',hr:['tiny','laser'],vr:['duif','delivery'],cb:['duifgat']},
   {n:'De parasols',w:'daken',t:'avond',h:'blink',v:'valk',hr:['lift','laser'],vr:['rook','duif'],cb:['duifgat']},
-  {n:'De windmolens',w:'daken',t:'nacht',h:'spin',v:'bouncer',hr:['blink','lift'],vr:['valk','rook'],cb:['duifgat']},
-  {n:'De ballonnen',w:'daken',t:'ochtend',h:'chasm',v:'valk',hr:['flip','spin'],vr:['bouncer','delivery'],cb:['duifgat']}];
+  {n:'De ballonnen',w:'daken',t:'avond',h:'chasm',v:'valk',hr:['flip','blink'],vr:['rook','delivery'],cb:['duifgat']},
+  {n:'De windmolens',w:'daken',t:'nacht',h:'spin',v:'bouncer',hr:['flip','lift'],vr:['valk','rook'],cb:['duifgat']}];
 /* Wat vastzit blijft in zijn eigen wereld; wat kan vliegen of rijden reist mee en komt terug.
    Na level 12 komt per level een andere wereld, met dezelfde opbouw maar geloot uit alles wat daar voorkomt. */
 const HOORT={
@@ -146,7 +146,7 @@ function newGame(daily){
       if(e)hint(q.x+q.w/2,d);else for(let i=0;i<3;i++)coin(q.x+q.w/2-20+i*20,GY-100)},
     lift(d,e){const n=!e&&d>=3&&R()<.45?2:1;for(let i=0;i<n;i++){s.genX+=60+R()*15;const q=plat(90,GY-62,{k:'m',yc:GY-62,amp:52,per:e?3:Math.max(1.5,2.5-d*.1),ph:R()*6,flt:1});coin(q.x+45,GY-170)}s.genX+=70+R()*20;plat(170,GY)},
     fall(d){const n=3+(d>=5?1:0);for(let i=0;i<n;i++){s.genX+=48+R()*22;const q=plat(96,GY-(i%2)*28,{k:'f',ft:-1,fv:0,flt:1});coin(q.x+48,q.y-34)}s.genX+=60;plat(170,GY)},
-    spin(d,e){const q=plat(330,GY);s.items.push({t:'s',x:q.x+175,y:GY-62,l:54,a:R()*6,w:(R()<.5?1:-1)*(e?.8:.9+Math.min(d,14)*.03)});coin(q.x+175,GY-150);coin(q.x+60,GY-60);coin(q.x+290,GY-60)},
+    spin(d,e){const q=plat(330,GY);s.items.push({t:'s',x:q.x+175,y:GY-62,l:48,a:R()*6,w:(R()<.5?1:-1)*(e?.8:.9+Math.min(d,14)*.03)});coin(q.x+175,GY-150);coin(q.x+60,GY-60);coin(q.x+290,GY-60)},
     laser(d,e){const q=plat(330,GY);s.items.push({t:'l',x:q.x+150,w:72,per:e?2.8:Math.max(1.3,2.1-d*.07),ph:R()*6,y:GY-48});coin(q.x+186,GY-140)},
     ice(d,e){const q=plat(240,GY,{ice:1});kb(q.x+q.w-46,30);if(e)hint(q.x+q.w-10,d);for(let i=0;i<4;i++)coin(q.x+40+i*30,GY-40);s.genX+=120+Math.min(d,10)*4;plat(170,GY)},
     belt(d){const q=plat(270,GY,{belt:1});if(d>=8)kb(q.x+150);s.genX+=95+Math.min(d,10)*2;const e=plat(170,GY);coin(e.x-50,GY-130)},
@@ -192,7 +192,7 @@ function newGame(daily){
     /* bezorgtreintje: stoeprobots op een rij; land op het eerste deksel en je stuitert vanzelf door naar het volgende */
     trein(d,e){const sp=lsp(d),n=e?2:3,m=Math.round(150+1.0*sp),st=.632*sp,q=plat(Math.round(m+(n-1)*st+.95*sp),GY);for(let i=0;i<n;i++){s.items.push({t:'tr',x:q.x,w:q.w,m:q.x+m+i*st,sp,v:45,dz:0,nw:i?0:1});if(i<n-1)coin(q.x+m+(i+.5)*st,GY-150)}},
     /* robotvalk: jaagt de duiven weg en duikt langs je; hij zit onderin precies als hij bij je is */
-    valk(d,e){const sp=lsp(d),n=!e&&d>=11?2:1,m=Math.round(1.25*sp)+60,q=plat(m+Math.round((n-1)*1.15*sp+.8*sp),GY);for(let i=0;i<n;i++){const c=q.x+m+i*Math.round(1.15*sp);s.items.push({t:'va',x:q.x,w:q.w,m:c,sp,nw:1});coin(c-14,GY-112);coin(c+14,GY-112)}},
+    valk(d,e){const sp=lsp(d),n=!e&&d>=10?2:1,m=Math.round(1.25*sp)+60,q=plat(m+Math.round((n-1)*1.15*sp+.8*sp),GY);for(let i=0;i<n;i++){const c=q.x+m+i*Math.round(1.15*sp);s.items.push({t:'va',x:q.x,w:q.w,m:c,sp,nw:1});coin(c-14,GY-112);coin(c+14,GY-112)}},
     /* vijver: te breed voor één sprong; de vijverrobot vaart heen en weer en is je stapsteen */
     vijver(d,e){const sp=lsp(d),b=Math.round(1.42*sp);plat(170,GY);const x0=s.genX;s.segs.push({x:x0+b/2-48,w:96,y:GY-6,py:GY-6,y0:GY-6,lv:s.genLv,k:'w',xc:x0+b/2-48,amp:e?10:Math.min(30,16+d*2),per:3.4,ph:R()*6,wx:x0,ww:b});coin(x0+b/2,GY-50);s.genX+=b;plat(190,GY)},
     /* ballon-kloof: een extra breed gat; met de ballon zweef je erover langs de munten, zonder ballon moet je via het smalle paaltje */
