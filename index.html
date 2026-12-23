@@ -108,15 +108,15 @@ const LV=[
   {n:'De bezorgers',w:'stad',t:'avond',m:'delivery',nw:'scooter',cb:['scootboom','pakput'],p:['gate','bouncer','duif','laser']},
   /* daken: de grond zelf beweegt. Kijk waar je landt. */
   {n:'De glazenwassers',w:'daken',t:'avond',m:'lift',nw:'rook',cb:['duifgat'],p:['tiny','duif','delivery']},
-  {n:'De parasols',w:'daken',t:'avond',m:'blink',nw:'laser',p:['lift','rook','bouncer','tiny']},
-  {n:'De windmolens',w:'daken',t:'nacht',m:'spin',nw:'flip',cb:['duifgat'],p:['laser','rook','bouncer','lift']},
+  {n:'De parasols',w:'daken',t:'avond',m:'blink',nw:'laser',p:['lift','rook','delivery','tiny']},
+  {n:'De windmolens',w:'daken',t:'nacht',m:'spin',nw:'flip',cb:['duifgat'],p:['laser','rook','duif','lift']},
   {n:'De ballonnen',w:'daken',t:'ochtend',m:'chasm',nw:'flip',p:['spin','rook','laser','delivery']}];
 /* Wat vastzit blijft in zijn eigen wereld. Wat kan vliegen, rijden of stuiteren reist mee en komt terug:
-   duif en bezorgdrone overal, maairobot en scooter in park en stad, stuiterbot en bouwkraan in stad en daken.
+   duif en bezorgdrone overal, maairobot en scooter in park en stad, bouwkraan in stad en daken; de autoband alleen in de stad.
    Na level 12 komt per level een andere wereld, met alles wat daar voorkomt door elkaar. */
 const HOORT={park:['gap','kill','tiny','fall','ice','split','botbrug','bot','duif','duifgat','delivery','scooter'],
   stad:['gap','kill','gate','vent','belt','pakput','scootboom','scooter','bot','duif','delivery','bouncer','laser'],
-  daken:['gap','tiny','lift','blink','flip','spin','rook','chasm','laser','bouncer','duif','duifgat','delivery']};
+  daken:['gap','tiny','lift','blink','flip','spin','rook','chasm','laser','duif','duifgat','delivery']};
 const MIX=LV.map((_,i)=>{const L=LV[i*5%12];return{...L,n:'Mix',m:null,p:HOORT[L.w]}});
 const lv=i=>i<LV.length?LV[i]:MIX[(i-LV.length)%12];
 
@@ -168,8 +168,8 @@ function newGame(daily){
     botbrug(d){const sp=lsp(d),h=Math.round(.5*sp);plat(210,GY);const c=s.genX+h;s.segs.push({x:c-22,w:44,y:GY,py:GY,y0:GY,lv:s.genLv,pl:1});s.items.push({t:'e',k:'bot',w0:lv(s.genLv).w,x:c-4,x0:c-4,x1:c+4,w:30,v:5,ph:0});coin(c,GY-84);for(let i=1;i<4;i++)coin(c+i*.13*sp,GY-120+i*i*7);s.genX+=2*h;plat(230,GY)},
     /* pakketje valt op een putdeksel en wordt weggeschoten: het landt precies waar jij straks neerkomt */
     pakput(d){const sp=lsp(d),q=plat(Math.round(230+2.1*sp),GY),vx=q.x+90+Math.round(.7*sp),w=44;s.items.push({t:'v',x:vx,w,pop:0},{t:'pp',x:vx+w/2,w:sp,sp,tt:-1});for(let i=1;i<=3;i++){const t=i*.14;coin(vx+t*sp,GY-24-(820*t-950*t*t))}for(let i=0;i<3;i++)coin(vx+(.62+i*.13)*sp,GY-215)},
-    /* scooter haalt je in en wipt over de slagboom; jij moet er ook overheen: hop, hop */
-    scootboom(d){const sp=lsp(d),rv=150+Math.min(d,10)*4,q0=s.genX,px=Math.round(40+sp*(1+160/rv)+1.05*sp+80);plat(px+210,GY);s.items.push({t:'sc',x:q0,w:px,st:0,rv,over:q0+px-37},{t:'gb',x:q0+px-100,w:110,px:q0+px,per:3,ph:0,vast:1});coin(q0+px-55,GY-100);coin(q0+px-25,GY-100)},
+    /* slagboom dicht en meteen daarna een tegemoetkomende scooter: hop, hop */
+    scootboom(d){const sp=lsp(d),v=110+Math.min(d,10)*4,px=Math.round(.9*sp)+150,q=plat(px+Math.round(1.9*sp),GY);s.items.push({t:'gb',x:q.x+px-100,w:110,px:q.x+px,per:3,ph:0,vast:1},{t:'sc',x:q.x,w:q.w,st:0,v,mx:q.x+px+Math.round(1.05*sp)});coin(q.x+px-55,GY-100);coin(q.x+px-25,GY-100)},
     /* schakelvloer: elke sprong wisselt welke blokken er zijn. Stippellijn = één sprong, dicht = twee sprongen */
     flip(d,e){const sp=lsp(d),w=Math.round(.56*sp),gp=Math.round(.2*sp),n=e?3:3+(R()<.4?1:0),b={v:null,x:s.genX};let g=1,alt=1;
       for(let i=0;i<n;i++){s.genX+=gp;const q=plat(w,GY,{k:'x',g,b,flt:1});coin(q.x+w/2,q.y-34);alt=e||!alt||R()<.7;if(alt)g=1-g}s.genX+=gp;plat(190,GY)},
@@ -179,10 +179,10 @@ function newGame(daily){
     delivery(d,e){const n=e?1:d>=4?3:2,gp=Math.round(.67*(165+12*Math.min(d,14))+75),q=plat(180+gp*(n-1)+160,GY),xs=[...Array(n)].map((_,i)=>q.x+180+i*gp);s.items.push({t:'dd',x:q.x,w:q.w,xs,stk:xs.map(()=>!e&&d>=3&&R()<.35?2:1),k:0,on:0,cx:0,bx:[]});if(e)hint(xs[0],d);else coin(q.x+260,GY-110)},
     /* slagboom-robot: de boom gaat om de paar seconden omhoog en omlaag; het lampje wordt oranje vlak voordat hij beweegt */
     gate(d,e){const q=plat(340,GY);s.items.push({t:'gb',x:q.x+150,w:110,px:q.x+250,per:e?4:Math.max(2.4,3.2-Math.min(d,10)*.06),ph:R()});coin(q.x+300,GY-60)},
-    /* stuiterbot: een robotbal stuitert in vaste boogjes op je af; laag = eroverheen, hoog = eronderdoor */
+    /* autoband: een losgeraakte band stuitert in vaste boogjes op je af; laag = eroverheen, hoog = eronderdoor */
     bouncer(d,e){const q=plat(440,GY);s.items.push({t:'sb',x:q.x+20,xe:q.x+20,xs:q.x+q.w-20,w:q.w,st:0,v:e?70:80+Math.min(d,10)*4,per:e?1:.9});coin(q.x+100,GY-60)},
-    /* inhaalscooter: een pizzarobot op een scooter komt van achteren; een pijl links waarschuwt; spring als hij onder je door zoeft */
-    scooter(d,e){const q=plat(Math.max(440,Math.round(lsp(d)*2.4)),GY);s.items.push({t:'sc',x:q.x,w:q.w,st:0,rv:e?120:150+Math.min(d,10)*4});coin(q.x+260,GY-70);coin(q.x+290,GY-70)},
+    /* scooter: een pizzarobot die tegen het verkeer in rijdt; je ziet hem aankomen, maar hij is sneller dan de rest */
+    scooter(d,e){const sp=lsp(d),m=Math.round(1.45*sp)+70,q=plat(m+Math.round(.8*sp),GY);s.items.push({t:'sc',x:q.x,w:q.w,st:0,v:e?90:110+Math.min(d,10)*4,mx:q.x+m});coin(q.x+m-15,GY-105);coin(q.x+m+15,GY-105)},
     /* ballon-kloof: een extra breed gat; met de ballon zweef je erover langs de munten, zonder ballon moet je via het smalle paaltje */
     chasm(d){const q=plat(220,GY);const w=330+Math.min(d,14)*8;s.items.push({t:'p',k:'bal',x:q.x+130,y:GY-56,end:q.x+q.w+w});
       for(let i=0;i<6;i++)coin(s.genX+30+i*(w-60)/5,GY-170-Math.sin(i/5*Math.PI)*50);s.segs.push({x:s.genX+w/2-22,w:44,y:GY-20,py:GY-20,y0:GY-20,lv:s.genLv});s.genX+=w;plat(270,GY)},
@@ -281,13 +281,14 @@ function gateDraw(it,t){const g=gateA(it),px=it.px-G.cam,py=GY-30;x.strokeStyle=
   x.save();x.translate(px,py);x.rotate(g.a*1.5);x.fillStyle='#fff';x.fillRect(-75,-5,75,10);x.strokeRect(-75,-5,75,10);x.fillStyle='#e8545a';for(let k=-69;k<-6;k+=22)x.fillRect(k,-5,11,10);x.restore();
   rect(px-6,GY-62,26,62,ROB.wit,1);vizier(px+7,GY-52,20,-1,0);x.strokeStyle=INK;x.lineWidth=2;
   x.fillStyle=g.warn?(Math.floor(t/120)%2?C.warn:'#5a3a20'):g.a>.5?'#5fbf7a':C.bad;x.beginPath();x.arc(px+7,GY-70,7,0,7);x.fill();x.stroke();x.fillStyle='#3a2d68';x.beginPath();x.arc(px,py,5,0,7);x.fill();x.stroke()}
-function ballBot(bx,by,t,hop,dz){x.fillStyle='rgba(15,10,34,.2)';x.beginPath();x.ellipse(bx,GY,14-hop*6,3,0,0,7);x.fill();const sq=hop<.12?1-hop/.12:0;
-  x.save();x.translate(bx,by+sq*4);x.scale(1+sq*.25,1-sq*.25);schijf(0,0,17,INK);schijf(0,0,15,ROB.lijf);x.save();x.beginPath();x.arc(0,0,15,0,7);x.clip();rect(-16,-16,32,9,C.good);rect(-16,-8,32,2,INK);x.restore();vizier(0,-4,22,-1,dz);x.restore()}
-function scoot(sx,t,hop=0){x.save();x.translate(0,-hop);x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<3;k++)x.fillRect(sx-46-k*16,GY-22+k%2*5,12,3);
+/* losgeraakte autoband: rolt en stuitert op je af; rubber, dus je kunt erop stuiteren */
+function autoband(bx,by,t,hop){x.fillStyle='rgba(15,10,34,.2)';x.beginPath();x.ellipse(bx,GY,14-hop*6,3,0,0,7);x.fill();const sq=hop<.12?1-hop/.12:0;
+  x.save();x.translate(bx,by+sq*3);x.scale(1+sq*.18,1-sq*.18);x.rotate(-t/130);for(let k=0;k<10;k++){x.save();x.rotate(k*Math.PI/5);rect(-4,-20,8,6,INK);x.restore()}schijf(0,0,18,INK);schijf(0,0,16,'#3b3a48');schijf(0,0,12,C.good);schijf(0,0,9.5,INK);schijf(0,0,8,'#c9ccd8');for(let k=0;k<5;k++){x.save();x.rotate(k*Math.PI*.4);rect(-1.5,-7,3,5,INK);x.restore()}schijf(0,0,2.5,C.bad);x.restore()}
+function scoot(sx,t){x.strokeStyle='#0f0a22';x.lineWidth=2;x.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<3;k++)x.fillRect(sx-46-k*16,GY-22+k%2*5,12,3);
   [-14,16].forEach(k=>{x.save();x.translate(sx+k,GY-7);x.rotate(t/40);x.fillStyle='#2a2340';x.beginPath();x.arc(0,0,7,0,7);x.fill();x.stroke();x.fillStyle='#8a8fa8';x.fillRect(-1,-5,2,10);x.restore()});
   x.fillStyle='#e8545a';x.beginPath();x.moveTo(sx-24,GY-12);x.lineTo(sx+22,GY-12);x.lineTo(sx+26,GY-26);x.lineTo(sx+6,GY-26);x.lineTo(sx-6,GY-16);x.lineTo(sx-24,GY-16);x.closePath();x.fill();x.stroke();x.fillStyle='#4a4f60';x.fillRect(sx+20,GY-44,4,20);
   rect(sx-9,GY-46,20,20,ROB.lijf,1);vizier(sx+1,GY-39,16,1,0,8);geleKap(sx+1,GY-50,24);x.strokeStyle=INK;x.lineWidth=2;
-  rect(sx-28,GY-34,18,16,ROB.wit,1);x.fillStyle=C.bad;x.fillRect(sx-24,GY-28,10,4);x.restore()}
+  rect(sx-28,GY-34,18,16,ROB.wit,1);x.fillStyle=C.bad;x.fillRect(sx-24,GY-28,10,4)}
 function pkg(bx,by,h){x.fillStyle='#c89a62';x.fillRect(bx-15,by-h,30,h);x.strokeStyle='#0f0a22';x.lineWidth=2;x.strokeRect(bx-15,by-h,30,h);x.fillStyle=C.bad;x.fillRect(bx-4,by-h,8,h);if(h>26){x.strokeStyle='#0f0a22';x.beginPath();x.moveTo(bx-15,by-26);x.lineTo(bx+15,by-26);x.stroke()}}
 function delivery(it,t){const c=G.cam;if(it.k<it.xs.length&&it.on){const tx=it.xs[it.k],a=Math.max(0,Math.min(1,1-(tx-(c+PX)-120)/250));x.fillStyle=a>.4&&Math.floor(t/120)%2?C.warn:`rgba(15,10,34,${.15+a*.35})`;x.beginPath();x.ellipse(tx-c,GY+1,8+a*12,3+a*2,0,0,7);x.fill()}
   for(const b of it.bx)pkg(b.x-c,b.y,b.h);if(!it.on)return;const dx=it.cx-c,dy=GY-170+Math.sin(t/300)*4;
@@ -430,12 +431,12 @@ function item(it,t){const ix=it.x-G.cam;
   else if(it.t==='l')kraanlast(it,ix)
   else if(it.t==='g'){const r=13+Math.sin(t/180)*1.5;x.fillStyle='#f2cf86';x.strokeStyle='#8a5a00';x.lineWidth=3;x.beginPath();x.arc(ix,it.y,r,0,7);x.fill();x.stroke();x.fillStyle='#fff6d8';x.beginPath();for(let k=0;k<10;k++){const a=k/10*Math.PI*2-Math.PI/2,rr2=k%2?3.5:8;x.lineTo(ix+Math.cos(a)*rr2,it.y+Math.sin(a)*rr2)}x.closePath();x.fill()}
   else if(it.t==='e'){const p=ePos(it),px2=p.x-G.cam;maairobot(px2,t,p.d,it.dz>0)}
-  else if(it.t==='sc'){if(it.st===1&&Math.floor(it.tw*5)%2===0){x.fillStyle=C.warn;x.strokeStyle='#0f0a22';x.lineWidth=2;x.beginPath();x.moveTo(8,GY-36);x.lineTo(30,GY-52);x.lineTo(30,GY-20);x.closePath();x.fill();x.stroke()}if(it.st===2)scoot(it.cx-G.cam,t,it.over?Math.max(0,58-Math.pow((it.cx-it.over)/15,2)):0)}
+  else if(it.t==='sc'){if(it.st===1&&Math.floor(it.tw*7)%2===0){x.fillStyle=C.warn;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(W-30,GY-36);x.lineTo(W-8,GY-52);x.lineTo(W-8,GY-20);x.closePath();x.fill();x.stroke()}if(it.st===2){x.save();x.translate(it.cx-G.cam,0);x.scale(-1,1);scoot(0,t);x.restore()}}
   else if(it.t==='gb'){gateDraw(it,t)}
   else if(it.t==='pp'){const b=ppPos(it),c=G.cam;if(it.tt<0||it.tt<.9)dronebot(it.x-c,GY-170-Math.max(0,it.tt)*60,t);pkg(b.x-c,b.y,26)}
   else if(it.t==='du')it.b.forEach(([dx],i)=>duif(ix+dx,duY(it,i),it.st===1,t+i*90))
   else if(it.t==='rk')rookbot(it,ix,t)
-  else if(it.t==='sb'){if(it.st===1)ballBot(it.cx-G.cam,it.cy,t,Math.abs(Math.sin(it.ct/it.per*Math.PI)),it.dz>0)}
+  else if(it.t==='sb'){if(it.st===1)autoband(it.cx-G.cam,it.cy,t,Math.abs(Math.sin(it.ct/it.per*Math.PI)))}
   else if(it.t==='dd'){delivery(it,t)}
   else if(it.t==='p'){if(!it.got)pickDraw(it.k,ix,it.y+Math.sin(t/300+it.x)*5,t,1,1)}
   else if(it.t==='f'){const c=it.got?'#f2cf86':'#fff';x.fillStyle='#3a2d68';x.fillRect(ix-3,GY-120,7,120);x.strokeStyle='#0f0a22';x.lineWidth=2;x.strokeRect(ix-3,GY-120,7,120);
@@ -489,11 +490,11 @@ function frame(t){const dt=Math.min(.04,(t-last)/1000);last=t;const s=G;
           if(s.inv<=0&&wx+8>it.x&&wx-8<it.x+it.w&&(py+24>GY-30||(fire(it)&&py+24>GY-210)))die()}
         else if(it.t==='pp'){if(it.tt<0&&wx>it.x-1.35*it.sp){it.tt=0;U.warn()}if(it.tt>=0){const a=it.tt;it.tt+=dt;if(a<.4&&it.tt>=.4)U.beep(220,.18,.06);const b=ppPos(it);if(s.inv<=0&&it.tt>.4&&Math.abs(b.x-wx)<23&&py+24>b.y-20&&py-26<b.y)die()}}
         else if(it.t==='sc'){
-          if(it.st===0&&wx>it.x+40){it.st=1;it.tw=0}
-          if(it.st===1){if(it.tw===0)U.warn();it.tw+=dt;if(it.tw>=1){it.st=2;it.cx=s.cam-70;it.dz=0;U.beep(440,.12,.07);setTimeout(()=>U.beep(440,.12,.07),160)}}
-          if(it.st===2){it.cx+=(s.sp*s.bm+it.rv)*dt;if(it.dz>0)it.dz-=dt;
+          const rit=(W+40-PX)/(s.sp+it.v);if(it.st===0&&wx>it.mx-s.sp*(rit+.6)){it.st=1;it.tw=0;U.warn()}
+          if(it.st===1){it.tw+=dt;if(wx>it.mx-s.sp*rit){it.st=2;it.cx=s.cam+W+40;it.dz=0;U.beep(440,.12,.07);setTimeout(()=>U.beep(440,.12,.07),160)}}
+          if(it.st===2){it.cx-=it.v*dt;if(it.dz>0)it.dz-=dt;
             if(!(it.dz>0)&&Math.abs(it.cx-wx)<30&&py+24>GY-46&&py-26<GY){if(s.vy>0&&py+24<GY-34){it.dz=.5;bounce(it.cx,GY-46)}else if(s.inv<=0)die()}
-            if(it.cx>s.cam+W+100)it.st=3}}
+            if(it.cx<s.cam-80)it.st=3}}
         return it.x+(it.w||0)+(it.l||0)+60>Math.min(s.cam,s.fx[s.lvl]-300)});
       s.segs=s.segs.filter(q=>q.x+q.w>Math.min(s.cam-60,s.fx[s.lvl]-300));s.gen()}}
   draw(t,dt);raf=requestAnimationFrame(frame)}
